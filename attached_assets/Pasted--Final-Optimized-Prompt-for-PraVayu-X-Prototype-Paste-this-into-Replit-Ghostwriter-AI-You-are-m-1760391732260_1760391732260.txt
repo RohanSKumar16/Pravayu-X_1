@@ -1,0 +1,151 @@
+🔥 Final Optimized Prompt for PraVayu-X Prototype
+
+Paste this into Replit Ghostwriter AI:
+
+You are my full-stack AI dev teammate. Build a fully deployable, visually stunning, and interactive web app called PraVayu-X, an AI-powered urban air quality intelligence platform for Smart India Hackathon 2025. The goal is a demo-ready, award-winning prototype with amazing UI, animations, and functional features. Iterate until it runs with zero errors.
+
+1. High-Level Requirements
+
+Frontend (Next.js + React + Tailwind)
+
+Hero landing with clear project name, slogan, and animated AQI graphics.
+
+Interactive map (Mapbox preferred, Leaflet fallback) with 4 demo zones. Click a zone → right-side panel opens.
+
+Zone Panel Details:
+
+Current AQI (dummy or real if data available)
+
+24–72h forecast chart (line chart, simulated)
+
+Pollution source pie chart (stubble, traffic, industry)
+
+% change metric for policy simulation
+
+Policy Simulator: Slider or toggles (odd-even, construction ban) → updates forecast chart in real time.
+
+Citizen Report Form: File upload (photo optional via Supabase storage if key exists, else local save)
+
+Multilingual Chatbot (RAG):
+
+Connect to Hugging Face Inference API for QA about air quality, policies, and health
+
+Auto-detect Hindi, English, other Indian languages → translate → respond → translate back
+
+Voicebot / TTS: Play responses using Coqui TTS if key exists; else fallback to browser Web Speech API.
+
+Smooth animations, eye-catching layout, rounded cards, transitions, color-coded AQI (green → red).
+
+Backend (FastAPI)
+
+Endpoints:
+
+GET /zones → return 4 demo zones with geojson, AQI, and metrics
+
+GET /forecast?zone_id=&hours= → return hourly 24–72h forecast JSON
+
+GET /source_attribution?zone_id= → return source percentages & explanations
+
+POST /simulate → accept {zone_id, policy} → return simulated forecast + delta %
+
+POST /report → accept report form, upload to Supabase if keys exist, else local stub
+
+POST /chat → forward message to Hugging Face RAG API and return structured JSON
+
+Handle network errors gracefully
+
+Include minimal unit test for /forecast
+
+Tech Stack
+
+Frontend: Next.js, TailwindCSS, Mapbox/Leaflet, Recharts/Chart.js
+
+Backend: FastAPI (Python)
+
+DB/Auth/Storage: Supabase (optional if key exists)
+
+RAG/LLM: Hugging Face Inference API or local fallback (sentence-transformers + FAISS)
+
+Voice: Coqui TTS or browser Web Speech API
+
+Satellite / Weather: Open-Meteo (free, no key)
+
+Deployment: Replit (both frontend + backend)
+
+2. Environment Variables (for live features)
+NEXT_PUBLIC_MAPBOX_TOKEN=<Mapbox key or leave blank for Leaflet>
+SUPABASE_URL=<supabase project URL>
+SUPABASE_ANON_KEY=<anon key>
+SUPABASE_SERVICE_KEY=<service role key>
+HUGGINGFACE_API_KEY=<hf token>
+COQUI_API_KEY=<coqui token>
+DEMO_MODE=true   # automatically use fallbacks if keys missing
+
+
+How to get keys for free:
+
+Hugging Face: https://huggingface.co/join
+ → Settings → Access Tokens → Create new token
+
+Supabase: https://supabase.com
+ → Sign up → Create free project → Settings → API keys
+
+Mapbox: https://account.mapbox.com/signup
+ → Access tokens → copy default public token
+
+Coqui TTS: https://coqui.ai/signup
+ → API key dashboard
+
+Fallbacks: DEMO_MODE=true automatically uses: Leaflet (map), local JSON (DB), sentence-transformers + FAISS (RAG), Web Speech API (TTS)
+
+3. UI/UX Expectations
+
+Centered interactive map + side panel
+
+Smooth transitions / hover animations / color-coded AQI
+
+Polished policy simulator with real-time chart update
+
+Chatbot panel with language detection & translation
+
+Voice play button with clear response visualization
+
+“Demo Mode” badge if real keys not provided
+
+Clean typography, readable components, and responsive design
+
+4. AI Dev Instructions
+
+Generate full folder structure (frontend/, backend/, components/, utils/)
+
+Scaffold frontend pages and components with placeholders, then integrate API hooks
+
+Scaffold backend FastAPI routes with dummy data for demo mode
+
+Integrate Hugging Face RAG endpoint with fallback if API key missing
+
+Implement policy simulator → updates chart dynamically
+
+Implement citizen report submission with optional Supabase storage
+
+Implement voicebot using Coqui or fallback Web Speech API
+
+Add unit test for backend and smoke test for frontend flow
+
+Keep code modular, readable, optimized, and deployable on Replit
+
+Add comments indicating where env keys are needed
+
+5. Extra “Wow” Features for Judges
+
+Smooth map animations (pulse, heatmap, color transitions)
+
+Responsive sidebar panel with charts and dynamic info
+
+Chatbot with multilingual RAG + context awareness
+
+TTS playback with animated voice icon
+
+Eye-catching dashboard hero with AQI gauge animation
+
+Real-time simulated AQI updates with visual effects
