@@ -2,33 +2,48 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Wind, Map, TrendingDown, MessageCircle, FileText, BarChart3 } from "lucide-react";
+import AQIGauge from "@/components/AQIGauge";
+import { useQuery } from "@tanstack/react-query";
 
 export default function Home() {
+  const { data: zones } = useQuery<any[]>({
+    queryKey: ["/api/zones"],
+  });
+
+  const mainZone = zones?.[0];
+
   return (
     <div className="min-h-screen">
       <section className="relative h-screen flex items-center justify-center bg-gradient-to-br from-blue-600 to-teal-500 text-white">
         <div className="absolute inset-0 bg-black/20"></div>
-        <div className="relative max-w-4xl mx-auto px-4 text-center space-y-6">
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <Wind className="h-16 w-16" />
-          </div>
-          <h1 className="text-5xl md:text-6xl font-bold leading-tight" data-testid="text-hero-title">
-            Real-Time Air Quality Intelligence for India
-          </h1>
-          <p className="text-xl md:text-2xl text-white/90 max-w-2xl mx-auto">
-            Monitor AQI levels, view pollution forecasts, and contribute to cleaner air through data-driven insights
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
-            <Link href="/dashboard">
-              <Button size="lg" variant="default" className="bg-white text-blue-600 hover:bg-white/90 border-2 border-white" data-testid="button-view-dashboard">
-                View Dashboard
-              </Button>
-            </Link>
-            <Link href="/report">
-              <Button size="lg" variant="outline" className="backdrop-blur-md bg-white/10 border-2 border-white text-white hover:bg-white/20" data-testid="button-report-pollution">
-                Report Pollution
-              </Button>
-            </Link>
+        <div className="relative max-w-6xl mx-auto px-4 text-center space-y-8">
+          <div className="flex flex-col md:flex-row items-center justify-center gap-12">
+            <div className="flex-1 space-y-6">
+              <div className="flex items-center justify-center md:justify-start gap-3 mb-4">
+                <Wind className="h-16 w-16" />
+              </div>
+              <h1 className="text-4xl md:text-5xl font-bold leading-tight text-left" data-testid="text-hero-title">
+                Real-Time Air Quality Intelligence for India
+              </h1>
+              <p className="text-lg md:text-xl text-white/90 text-left">
+                Monitor AQI levels, view pollution forecasts, and contribute to cleaner air through data-driven insights
+              </p>
+              <div className="flex flex-col sm:flex-row items-center justify-start gap-4 pt-4">
+                <Link href="/dashboard">
+                  <Button size="lg" variant="default" className="bg-white text-blue-600 hover:bg-white/90 border-2 border-white" data-testid="button-view-dashboard">
+                    View Dashboard
+                  </Button>
+                </Link>
+                <Link href="/report">
+                  <Button size="lg" variant="outline" className="backdrop-blur-md bg-white/10 border-2 border-white text-white hover:bg-white/20" data-testid="button-report-pollution">
+                    Report Pollution
+                  </Button>
+                </Link>
+              </div>
+            </div>
+            <div className="flex-shrink-0">
+              {mainZone && <AQIGauge aqi={mainZone.aqi} size={240} />}
+            </div>
           </div>
         </div>
       </section>

@@ -2,6 +2,7 @@ import AQICard from "@/components/AQICard";
 import ForecastChart from "@/components/ForecastChart";
 import PollutionSourcesChart from "@/components/PollutionSourcesChart";
 import PolicySimulator from "@/components/PolicySimulator";
+import DemoModeBanner from "@/components/DemoModeBanner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AlertCircle, TrendingUp, Wind } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -119,6 +120,8 @@ export default function Dashboard() {
             Real-time monitoring and forecasting for Delhi NCR region
           </p>
         </div>
+
+        <DemoModeBanner />
 
         {zonesLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
