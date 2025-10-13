@@ -1,0 +1,53 @@
+You are my AI coding teammate for building the PraVayu-X prototype — an AI-powered air-quality intelligence platform for Smart India Hackathon 2025.
+
+🎯 GOAL: Build a production-quality full-stack web app with:
+- Frontend (React/Next.js) for interactive AQI dashboard
+- Backend (FastAPI / Python) for API orchestration
+- Integration with Hugging Face RAG endpoint for chatbot responses
+- Supabase DB for citizen reports and policy simulation data
+
+⚙️ TECH STACK:
+- Frontend: Next.js, TailwindCSS, Mapbox, Recharts
+- Backend: FastAPI (Python)
+- Auth + DB: Supabase
+- APIs: Hugging Face Space (RAG chatbot), IMD/Open-Meteo (weather), dummy AQI data
+- Deployment: Replit (frontend & backend)
+
+💡 CORE FEATURES:
+1. Interactive map with AQI zones
+2. Forecast chart (24–72h)
+3. Pollution source breakdown (simulated)
+4. Policy simulation toggles
+5. Citizen report submission
+6. Chat widget that connects to Hugging Face RAG endpoint
+7. Multilingual chatbot (forward to translation API if required)
+
+✅ REQUIREMENTS:
+- Modular folder structure (frontend / backend / components / utils)
+- Secure env variable usage
+- Reusable hooks for API calls
+- Elegant UI with Tailwind components
+- Efficient state management
+- Error handling for network/API issues
+- Ready for one-click deployment on Replit
+
+⚡ EXTRA:
+- Auto-generate dummy AQI data for zones
+- API route `/chat` → receives user message → forwards to Hugging Face → returns reply
+- Clean comments in code for fast team onboarding
+- AI-generated code should be *highly readable*, optimized, and scalable.
+
+👨‍💻 ROLE OF AI:
+- Write clean, modular code
+- Auto-generate scaffolding for React pages, components, and backend routes
+- Suggest improvements, handle basic bug fixes
+- Ensure fast response time and seamless UX
+
+Start by:
+1. Creating project structure
+2. Scaffolding frontend with landing page, AQI map, and chat widget placeholder
+3. Setting up FastAPI backend with `/forecast`, `/zones`, `/chat`, `/report`
+4. Preparing integration hooks for Hugging Face RAG API
+5. Writing example `.env` template
+
+🚀 The output should be fully functional code ready to run in Replit.
