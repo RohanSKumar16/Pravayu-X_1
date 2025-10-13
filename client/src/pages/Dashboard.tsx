@@ -4,27 +4,70 @@ import PollutionSourcesChart from "@/components/PollutionSourcesChart";
 import PolicySimulator from "@/components/PolicySimulator";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AlertCircle, TrendingUp, Wind } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Skeleton } from "@/components/ui/skeleton";
+
+interface Zone {
+  id: string;
+  name: string;
+  lat: number;
+  lng: number;
+  aqi: number;
+  lastUpdated: string;
+}
+
+interface ForecastPoint {
+  time: string;
+  aqi: number;
+}
+
+interface PollutionSource {
+  source: string;
+  percentage: number;
+  color: string;
+}
 
 export default function Dashboard() {
-  const forecastData = [
-    { time: "00:00", aqi: 145 },
-    { time: "03:00", aqi: 132 },
-    { time: "06:00", aqi: 118 },
-    { time: "09:00", aqi: 165 },
-    { time: "12:00", aqi: 178 },
-    { time: "15:00", aqi: 192 },
-    { time: "18:00", aqi: 185 },
-    { time: "21:00", aqi: 158 },
-    { time: "24:00", aqi: 142 },
-  ];
+  const { data: zones, isLoading: zonesLoading } = useQuery<Zone[]>({
+    queryKey: ["/api/zones"],
+  });
 
-  const pollutionSources = [
-    { source: "Vehicles", percentage: 35, color: "hsl(0 84% 60%)" },
-    { source: "Industry", percentage: 28, color: "hsl(27 96% 61%)" },
-    { source: "Construction", percentage: 18, color: "hsl(48 89% 60%)" },
-    { source: "Biomass Burning", percentage: 12, color: "hsl(291 64% 42%)" },
-    { source: "Other", percentage: 7, color: "hsl(215 16% 47%)" },
-  ];
+  const mainZone = zones?.[0];
+
+  const { data: forecastData, isLoading: forecastLoading } = useQuery<ForecastPoint[]>({
+    queryKey: ["/api/forecast", mainZone?.id],
+    enabled: !!mainZone?.id,
+    queryFn: async () => {
+      const response = await fetch(`/api/forecast?zone_id=${mainZone?.id}&hours=24`);
+      if (!response.ok) throw new Error("Failed to fetch forecast");
+      const data = await response.json();
+      return data.map((point: any) => ({
+        time: new Date(point.time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+        aqi: point.aqi,
+      }));
+    },
+  });
+
+  const { data: pollutionSources, isLoading: sourcesLoading } = useQuery<PollutionSource[]>({
+    queryKey: ["/api/source_attribution", mainZone?.id],
+    enabled: !!mainZone?.id,
+    queryFn: async () => {
+      const response = await fetch(`/api/source_attribution?zone_id=${mainZone?.id}`);
+      if (!response.ok) throw new Error("Failed to fetch pollution sources");
+      const data = await response.json();
+      const colors = [
+        "hsl(0 84% 60%)",
+        "hsl(27 96% 61%)",
+        "hsl(48 89% 60%)",
+        "hsl(291 64% 42%)",
+        "hsl(215 16% 47%)",
+      ];
+      return data.map((source: any, index: number) => ({
+        ...source,
+        color: colors[index % colors.length],
+      }));
+    },
+  });
 
   const policies = [
     {
@@ -53,6 +96,18 @@ export default function Dashboard() {
     },
   ];
 
+  const formatTimestamp = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffMinutes = Math.floor((now.getTime() - date.getTime()) / 60000);
+    
+    if (diffMinutes < 1) return "Just now";
+    if (diffMinutes < 60) return `${diffMinutes} mins ago`;
+    const diffHours = Math.floor(diffMinutes / 60);
+    if (diffHours < 24) return `${diffHours} hours ago`;
+    return date.toLocaleDateString();
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <div className="max-w-7xl mx-auto px-4 py-8">
@@ -65,11 +120,24 @@ export default function Dashboard() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-          <AQICard location="Delhi" aqi={185} timestamp="5 mins ago" />
-          <AQICard location="Noida" aqi={178} timestamp="10 mins ago" />
-          <AQICard location="Gurgaon" aqi={165} timestamp="8 mins ago" />
-        </div>
+        {zonesLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            {[1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-32" />
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            {zones?.slice(0, 3).map((zone) => (
+              <AQICard
+                key={zone.id}
+                location={zone.name}
+                aqi={zone.aqi}
+                timestamp={formatTimestamp(zone.lastUpdated)}
+              />
+            ))}
+          </div>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           <Card>
@@ -78,9 +146,13 @@ export default function Dashboard() {
               <AlertCircle className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-aqi-unhealthy" data-testid="text-alert-level">Unhealthy</div>
+              <div className="text-2xl font-bold text-aqi-unhealthy" data-testid="text-alert-level">
+                {mainZone && mainZone.aqi > 150 ? "Unhealthy" : "Moderate"}
+              </div>
               <p className="text-xs text-muted-foreground mt-1">
-                Sensitive groups should limit outdoor exposure
+                {mainZone && mainZone.aqi > 150 
+                  ? "Sensitive groups should limit outdoor exposure"
+                  : "Air quality is acceptable"}
               </p>
             </CardContent>
           </Card>
@@ -113,12 +185,21 @@ export default function Dashboard() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-          <ForecastChart data={forecastData} />
-          <PollutionSourcesChart data={pollutionSources} />
+          {forecastLoading ? (
+            <Skeleton className="h-96" />
+          ) : forecastData ? (
+            <ForecastChart data={forecastData} />
+          ) : null}
+
+          {sourcesLoading ? (
+            <Skeleton className="h-96" />
+          ) : pollutionSources ? (
+            <PollutionSourcesChart data={pollutionSources} />
+          ) : null}
         </div>
 
         <div className="mb-8">
-          <PolicySimulator policies={policies} baseAQI={185} />
+          {mainZone && <PolicySimulator policies={policies} baseAQI={mainZone.aqi} />}
         </div>
       </div>
     </div>

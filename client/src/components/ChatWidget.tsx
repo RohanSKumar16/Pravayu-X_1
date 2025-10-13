@@ -3,7 +3,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { MessageCircle, X, Send, Minimize2 } from "lucide-react";
+import { MessageCircle, X, Send, Minimize2, Volume2 } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
 export interface ChatMessage {
   id: string;
@@ -24,6 +26,37 @@ export default function ChatWidget() {
   ]);
   const [inputValue, setInputValue] = useState("");
 
+  const chatMutation = useMutation({
+    mutationFn: async (message: string) => {
+      const response = await apiRequest("POST", "/api/chat", {
+        message,
+        context: messages.slice(-5).map(m => ({
+          role: m.role,
+          content: m.content,
+        })),
+      });
+      return response.json();
+    },
+    onSuccess: (data: any) => {
+      const assistantMessage: ChatMessage = {
+        id: (Date.now() + 1).toString(),
+        role: "assistant",
+        content: data.response,
+        timestamp: new Date(),
+      };
+      setMessages(prev => [...prev, assistantMessage]);
+    },
+    onError: () => {
+      const errorMessage: ChatMessage = {
+        id: (Date.now() + 1).toString(),
+        role: "assistant",
+        content: "Sorry, I'm having trouble connecting. Please try again later.",
+        timestamp: new Date(),
+      };
+      setMessages(prev => [...prev, errorMessage]);
+    },
+  });
+
   const handleSend = () => {
     if (!inputValue.trim()) return;
 
@@ -35,19 +68,20 @@ export default function ChatWidget() {
     };
 
     setMessages(prev => [...prev, userMessage]);
+    chatMutation.mutate(inputValue);
     setInputValue("");
+  };
 
-    console.log("Message sent to Hugging Face RAG:", inputValue);
-
-    setTimeout(() => {
-      const assistantMessage: ChatMessage = {
-        id: (Date.now() + 1).toString(),
-        role: "assistant",
-        content: "This is a demo response. In production, this would connect to your Hugging Face RAG endpoint.",
-        timestamp: new Date(),
-      };
-      setMessages(prev => [...prev, assistantMessage]);
-    }, 1000);
+  const speakText = (text: string) => {
+    if ('speechSynthesis' in window) {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 0.9;
+      utterance.pitch = 1;
+      utterance.volume = 1;
+      speechSynthesis.speak(utterance);
+    } else {
+      console.log("Text-to-speech not supported");
+    }
   };
 
   if (!isOpen) {
@@ -106,9 +140,27 @@ export default function ChatWidget() {
                   }`}
                 >
                   <p className="text-sm">{message.content}</p>
+                  {message.role === "assistant" && (
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-6 w-6 mt-2"
+                      onClick={() => speakText(message.content)}
+                      data-testid="button-speak"
+                    >
+                      <Volume2 className="h-3 w-3" />
+                    </Button>
+                  )}
                 </div>
               </div>
             ))}
+            {chatMutation.isPending && (
+              <div className="flex justify-start">
+                <div className="bg-muted rounded-md p-3">
+                  <p className="text-sm text-muted-foreground">Thinking...</p>
+                </div>
+              </div>
+            )}
           </div>
         </ScrollArea>
         <div className="p-4 border-t">
@@ -123,9 +175,15 @@ export default function ChatWidget() {
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               placeholder="Ask about air quality..."
+              disabled={chatMutation.isPending}
               data-testid="input-chat-message"
             />
-            <Button type="submit" size="icon" data-testid="button-send-message">
+            <Button 
+              type="submit" 
+              size="icon" 
+              disabled={chatMutation.isPending}
+              data-testid="button-send-message"
+            >
               <Send className="h-4 w-4" />
             </Button>
           </form>

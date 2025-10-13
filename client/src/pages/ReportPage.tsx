@@ -2,31 +2,52 @@ import ReportForm from "@/components/ReportForm";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import AQIBadge from "@/components/AQIBadge";
 import { Clock, MapPin } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Skeleton } from "@/components/ui/skeleton";
+
+interface Report {
+  id: string;
+  location: string;
+  issueType: string;
+  createdAt: string;
+}
+
+interface Zone {
+  id: string;
+  name: string;
+  aqi: number;
+}
 
 export default function ReportPage() {
-  const recentReports = [
-    {
-      id: "1",
-      location: "Connaught Place",
-      type: "Vehicle Emission",
-      aqi: 195,
-      time: "10 mins ago",
+  const { data: reports, isLoading: reportsLoading } = useQuery<Report[]>({
+    queryKey: ["/api/reports"],
+    queryFn: async () => {
+      const response = await fetch("/api/reports?limit=5");
+      if (!response.ok) throw new Error("Failed to fetch reports");
+      return response.json();
     },
-    {
-      id: "2",
-      location: "Dwarka Sector 21",
-      type: "Construction Dust",
-      aqi: 178,
-      time: "25 mins ago",
-    },
-    {
-      id: "3",
-      location: "Rohini Sector 15",
-      type: "Open Burning",
-      aqi: 165,
-      time: "1 hour ago",
-    },
-  ];
+  });
+
+  const { data: zones } = useQuery<Zone[]>({
+    queryKey: ["/api/zones"],
+  });
+
+  const formatTimestamp = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffMinutes = Math.floor((now.getTime() - date.getTime()) / 60000);
+    
+    if (diffMinutes < 1) return "Just now";
+    if (diffMinutes < 60) return `${diffMinutes} mins ago`;
+    const diffHours = Math.floor(diffMinutes / 60);
+    if (diffHours < 24) return `${diffHours} hours ago`;
+    return date.toLocaleDateString();
+  };
+
+  const getZoneAQI = (location: string): number => {
+    const zone = zones?.find(z => location.toLowerCase().includes(z.name.toLowerCase()));
+    return zone?.aqi || 150;
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -51,26 +72,38 @@ export default function ReportPage() {
                 <CardTitle className="text-lg">Recent Community Reports</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                {recentReports.map((report) => (
-                  <div
-                    key={report.id}
-                    className="p-4 border rounded-md space-y-2 hover-elevate"
-                    data-testid={`report-${report.id}`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 flex-1 min-w-0">
-                        <MapPin className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                        <span className="text-sm font-medium truncate">{report.location}</span>
+                {reportsLoading ? (
+                  <>
+                    {[1, 2, 3].map((i) => (
+                      <Skeleton key={i} className="h-24" />
+                    ))}
+                  </>
+                ) : reports && reports.length > 0 ? (
+                  reports.map((report) => (
+                    <div
+                      key={report.id}
+                      className="p-4 border rounded-md space-y-2 hover-elevate"
+                      data-testid={`report-${report.id}`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 flex-1 min-w-0">
+                          <MapPin className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                          <span className="text-sm font-medium truncate">{report.location}</span>
+                        </div>
+                        <AQIBadge aqi={getZoneAQI(report.location)} />
                       </div>
-                      <AQIBadge aqi={report.aqi} />
+                      <p className="text-xs text-muted-foreground">{report.issueType}</p>
+                      <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <Clock className="h-3 w-3" />
+                        <span>{formatTimestamp(report.createdAt)}</span>
+                      </div>
                     </div>
-                    <p className="text-xs text-muted-foreground">{report.type}</p>
-                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <Clock className="h-3 w-3" />
-                      <span>{report.time}</span>
-                    </div>
-                  </div>
-                ))}
+                  ))
+                ) : (
+                  <p className="text-sm text-muted-foreground text-center py-8">
+                    No reports yet. Be the first to contribute!
+                  </p>
+                )}
               </CardContent>
             </Card>
 

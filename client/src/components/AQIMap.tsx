@@ -8,6 +8,7 @@ export interface MapZone {
   aqi: number;
   lat: number;
   lng: number;
+  lastUpdated?: string;
 }
 
 export interface AQIMapProps {
