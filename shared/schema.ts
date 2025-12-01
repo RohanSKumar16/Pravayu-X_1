@@ -115,3 +115,37 @@ export const simulationRequestSchema = z.object({
 });
 
 export type SimulationRequest = z.infer<typeof simulationRequestSchema>;
+
+export const forecastingRequestSchema = z.object({
+  horizons: z.array(z.number().int().positive()).nonempty().default([6, 12, 24, 48]),
+});
+
+export type ForecastingRequest = z.infer<typeof forecastingRequestSchema>;
+
+export const hotspotRequestSchema = z.object({
+  region: z.string().default("Delhi"),
+  threshold: z.number().int().min(50).max(500).default(150),
+});
+
+export type HotspotRequest = z.infer<typeof hotspotRequestSchema>;
+
+export const sourceInfluenceRequestSchema = z.object({
+  location: z.string().default("Delhi"),
+  radius_km: z.number().min(5).max(200).default(50),
+});
+
+export type SourceInfluenceRequest = z.infer<typeof sourceInfluenceRequestSchema>;
+
+export const explainabilityRequestSchema = z.object({
+  model_type: z.string().default("forecasting"),
+  num_features: z.number().int().min(1).max(13).default(10),
+});
+
+export type ExplainabilityRequest = z.infer<typeof explainabilityRequestSchema>;
+
+export const chatbotMessageSchema = z.object({
+  message: z.string().min(1),
+  session_id: z.string().optional(),
+});
+
+export type ChatbotMessage = z.infer<typeof chatbotMessageSchema>;

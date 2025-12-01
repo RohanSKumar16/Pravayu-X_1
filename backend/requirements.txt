@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+numpy
+Pillow
+xarray
+scikit-learn
+xgboost
+pyproj
+scipy
+mercantile
+shapely
+python-dotenv
+httpx
+python-multipart

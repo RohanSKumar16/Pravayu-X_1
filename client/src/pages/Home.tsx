@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Wind, Map, TrendingDown, MessageCircle, FileText, BarChart3 } from "lucide-react";
 import AQIGauge from "@/components/AQIGauge";
 import { useQuery } from "@tanstack/react-query";
+import Chatbot from "@/components/Chatbot";
 
 export default function Home() {
   const { data: zones } = useQuery<any[]>({
@@ -164,6 +165,7 @@ export default function Home() {
           </Link>
         </div>
       </section>
-    </div>
+      <Chatbot />
+    </div >
   );
 }
